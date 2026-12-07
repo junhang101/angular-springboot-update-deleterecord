@@ -1,0 +1,234 @@
+
+<div class="modal-overlay">
+  <div class="modal-content">
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <div class="modal-heading">
+        <span class="modal-eyebrow">USER MANAGEMENT</span>
+        <h2>Add New User</h2>
+        <p>Enter all the required details to register a new user.</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        (click)="close.emit()"
+        aria-label="Close dialog">
+        <svg lucideX [size]="20" [strokeWidth]="2"></svg>
+      </button>
+    </div>
+
+    <!-- User Form -->
+    <form #userForm="ngForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="form-grid">
+
+        <!-- First Name -->
+        <div class="form-group">
+          <label for="firstName">First Name <span>*</span></label>
+          <input
+            id="firstName"
+            type="text"
+            name="firstName"
+            [(ngModel)]="newUser.firstName"
+            #firstName="ngModel"
+            placeholder="Enter first name"
+            required>
+
+          @if (firstName.invalid && (firstName.touched || showValidation())) {
+            <small class="validation-error">First name is required.</small>
+          }
+        </div>
+
+        <!-- Last Name -->
+        <div class="form-group">
+          <label for="lastName">Last Name <span>*</span></label>
+          <input
+            id="lastName"
+            type="text"
+            name="lastName"
+            [(ngModel)]="newUser.lastName"
+            #lastName="ngModel"
+            placeholder="Enter last name"
+            required>
+
+          @if (lastName.invalid && (lastName.touched || showValidation())) {
+            <small class="validation-error">Last name is required.</small>
+          }
+        </div>
+
+
+        <!-- Email -->
+        <div class="form-group full-width">
+          <label for="email">Email Address <span>*</span></label>
+
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="newUser.email"
+            #email="ngModel"
+            placeholder="Enter email address"
+            required
+            email
+            pattern="^[^@ ]+@[^@ .]+\.[^@ ]+$">
+
+          @if (email.invalid && (email.dirty || email.touched || showValidation())) {
+            <small class="validation-error">
+              @if (email.errors?.['required']) {
+                Email address is required.
+              } @else {
+                Please enter a valid email address (e.g. name@gmail.com).
+              }
+            </small>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="form-group full-width">
+          <label for="password">Password <span>*</span></label>
+
+          <div class="password-input-wrapper">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="newUser.password"
+              #password="ngModel"
+              placeholder="Enter password (minimum 4 characters)"
+              required
+              minlength="4">
+
+            <button
+              type="button"
+              class="toggle-password-button"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+
+              @if (showPassword) {
+                <svg lucideEyeOff [size]="20" [strokeWidth]="2"></svg>
+              } @else {
+                <svg lucideEye [size]="20" [strokeWidth]="2"></svg>
+              }
+
+            </button>
+          </div>
+
+          <small class="field-hint">
+            Password must contain at least 4 characters.
+          </small>
+
+          @if (password.invalid && (password.touched || showValidation())) {
+            <small class="validation-error">
+              @if (password.errors?.['required']) {
+                Password is required.
+              } @else if (password.errors?.['minlength']) {
+                Password must contain at least 4 characters.
+              }
+            </small>
+          }
+        </div>
+
+        <!-- Affiliation -->
+        <div class="form-group">
+          <label for="affiliation">Affiliation <span>*</span></label>
+          <input
+            id="affiliation"
+            type="text"
+            name="affiliation"
+            [(ngModel)]="newUser.affiliation"
+            #affiliation="ngModel"
+            placeholder="Enter affiliation"
+            required>
+
+          @if (affiliation.invalid && (affiliation.touched || showValidation())) {
+            <small class="validation-error">Affiliation is required.</small>
+          }
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label for="category">Category <span>*</span></label>
+          <select
+            id="category"
+            name="category"
+            [(ngModel)]="newUser.category"
+            #category="ngModel"
+            required>
+
+            <option value="" disabled>Select category</option>
+            <option value="student">Student</option>
+            <option value="academic">Academic</option>
+            <option value="staff">Staff</option>
+            <option value="other">Other</option>
+          </select>
+
+          @if (category.invalid && (category.touched || showValidation())) {
+            <small class="validation-error">Please select a category.</small>
+          }
+        </div>
+
+        <!-- Country -->
+        <div class="form-group full-width">
+          <label for="country">Country <span>*</span></label>
+          <input
+            id="country"
+            type="text"
+            name="country"
+            [(ngModel)]="newUser.country"
+            #country="ngModel"
+            placeholder="Enter country"
+            required>
+
+          @if (country.invalid && (country.touched || showValidation())) {
+            <small class="validation-error">Country is required.</small>
+          }
+        </div>
+
+        <!-- ORCID -->
+        <div class="form-group full-width">
+          <label for="orcid">ORCID <small>(Optional)</small></label>
+
+          <input
+            id="orcid"
+            type="text"
+            name="orcid"
+            [(ngModel)]="newUser.orcid"
+            placeholder="Enter ORCID (e.g. 0000-0002-1825-0097)">
+
+          <small class="field-hint">
+            Enter your 16-digit ORCID identifier if you have one.
+          </small>
+        </div>
+      </div>
+
+      <!-- Backend Error Notification -->
+      @if (errorMessage()) {
+        <div class="error-message">
+          <svg lucideCircleAlert [size]="19" [strokeWidth]="2"></svg>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Modal Actions -->
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="close.emit()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Saving...' : 'Save User' }}
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>

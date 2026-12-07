@@ -1,0 +1,417 @@
+
+<div class="page-container" #pageTop>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-heading">
+      <span class="page-eyebrow">ADMINISTRATION</span>
+      <h1>User Management</h1>
+      <p>Manage and monitor registered users in your system.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="refresh-button" (click)="refreshUsers()">
+        <svg lucideRefreshCw [size]="16" [strokeWidth]="2"></svg>
+        Refresh
+      </button>
+
+      <button #addUserButton class="add-user-button" (click)="openAddUser()">
+        <svg lucidePlus [size]="18" [strokeWidth]="2.5"></svg>
+        Add New User
+      </button>
+    </div>
+  </header>
+
+  <!-- Success Notification -->
+  @if (successMessage()) {
+    <div class="success-message">
+      <svg lucideCircleCheck [size]="19"></svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  <!-- Error Notification -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      <svg lucideCircleAlert [size]="19"></svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Statistics -->
+  <section class="statistics-grid">
+    <div class="summary-card">
+      <div class="summary-icon">
+        <svg lucideUsers [size]="26" [strokeWidth]="1.8"></svg>
+      </div>
+
+      <div class="summary-details">
+        <p>Total Registered Users</p>
+        <h2>{{ users().length }}</h2>
+        <span>Users in database</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- User Table -->
+  <section class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Registered Users</h2>
+        <p>View all users registered in the system.</p>
+      </div>
+
+      <span class="record-count">
+        {{ users().length }} records
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="status-message">
+        <span>Loading users...</span>
+      </div>
+    }
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Email Address</th>
+          <th>Affiliation</th>
+          <th>Category</th>
+          <th>Country</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (user of users(); track user.userId) {
+            <tr>
+              <td>
+                <span class="user-id">#{{ user.userId }}</span>
+              </td>
+
+              <td>
+                <div class="user-name">
+                  {{ user.firstName }} {{ user.lastName }}
+                </div>
+              </td>
+
+              <td class="email-cell">{{ user.email }}</td>
+
+              <td>{{ user.affiliation || '—' }}</td>
+
+              <td>
+                <span class="category-badge"
+                      [class.student]="user.category === 'student'"
+                      [class.academic]="user.category === 'academic'"
+                      [class.staff]="user.category === 'staff'"
+                      [class.other]="user.category === 'other'">
+                  {{ user.category || 'Unassigned' }}
+                </span>
+              </td>
+
+              <td>{{ user.country }}</td>
+
+              <td>
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="onEdit(user)">
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="onDelete(user)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            @if (!loading()) {
+              <tr>
+                <td colspan="7" class="empty-message">
+                  <div class="empty-icon">
+                    <svg lucideUsers [size]="32" [strokeWidth]="1.6"></svg>
+                  </div>
+                  <strong>No users found</strong>
+                  <p>Registered users will appear here.</p>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Showing {{ users().length }} registered users
+    </div>
+
+  </section>
+
+
+  <!-- Edit User Form -->
+  @if (editingUserId() !== null) {
+    <section class="edit-card" #editUserSection>
+
+      <div class="edit-header">
+        <div>
+          <span class="page-eyebrow">USER MANAGEMENT</span>
+          <h2>Edit User</h2>
+          <p>Update the selected user's information.</p>
+        </div>
+
+        <span class="user-id">
+        User ID: #{{ editingUserId() }}
+      </span>
+      </div>
+
+      <form (ngSubmit)="onUpdate()" #editUserForm="ngForm" novalidate>
+
+        <div class="form-grid">
+
+          <!-- First Name -->
+          <div class="form-group">
+            <label for="editFirstName">First Name *</label>
+            <input
+              id="editFirstName"
+              type="text"
+              name="firstName"
+              [(ngModel)]="editForm.firstName"
+              required>
+          </div>
+
+          <!-- Last Name -->
+          <div class="form-group">
+            <label for="editLastName">Last Name *</label>
+            <input
+              id="editLastName"
+              type="text"
+              name="lastName"
+              [(ngModel)]="editForm.lastName"
+              required>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group full-width">
+            <label for="editEmail">Email Address *</label>
+            <input
+              id="editEmail"
+              type="email"
+              name="email"
+              [(ngModel)]="editForm.email"
+              required>
+          </div>
+
+          <!-- Affiliation -->
+          <div class="form-group">
+            <label for="editAffiliation">Affiliation</label>
+            <input
+              id="editAffiliation"
+              type="text"
+              name="affiliation"
+              [(ngModel)]="editForm.affiliation">
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label for="editCategory">Category *</label>
+            <select
+              id="editCategory"
+              name="category"
+              [(ngModel)]="editForm.category"
+              required>
+              <option value="" disabled>Select category</option>
+              <option value="student">Student</option>
+              <option value="academic">Academic</option>
+              <option value="staff">Staff</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <!-- Country -->
+          <div class="form-group full-width">
+            <label for="editCountry">Country *</label>
+            <input
+              id="editCountry"
+              type="text"
+              name="country"
+              [(ngModel)]="editForm.country"
+              required>
+          </div>
+
+          <!-- ORCID -->
+          <div class="form-group full-width">
+            <label for="editOrcid">
+              ORCID <small>(Optional)</small>
+            </label>
+
+            <input
+              id="editOrcid"
+              type="text"
+              name="orcid"
+              [(ngModel)]="editForm.orcid"
+              placeholder="Enter ORCID (e.g. 0000-0002-1825-0097)">
+
+            <small class="field-hint">
+              You can update or remove the ORCID identifier.
+            </small>
+          </div>
+
+          <!-- Email Verification Status (Read Only) -->
+          <div class="form-group full-width">
+            <label>Email Verification Status</label>
+
+            <div class="verification-status">
+              @if (editingEmailVerified()) {
+                <span class="verified-badge">Verified</span>
+              } @else {
+                <span class="unverified-badge">Not Verified</span>
+              }
+            </div>
+
+            <small class="field-hint">
+              This status can only be changed through the email verification process.
+            </small>
+          </div>
+
+        </div>
+
+        <!-- Edit Form Actions -->
+        <div class="edit-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="onCancelEdit()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-button">
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+  }
+
+
+  <!-- Footer -->
+  <footer>
+    <span>Angular Frontend</span>
+    <span class="footer-separator">·</span>
+    <span>Spring Boot REST API</span>
+    <span class="footer-separator">·</span>
+    <span>PostgreSQL Database</span>
+  </footer>
+
+  <!-- Add User Modal -->
+  @if (showAddUser()) {
+    <app-add-user
+      (close)="closeAddUser()"
+      (userAdded)="onUserAdded()">
+    </app-add-user>
+  }
+
+  <!-- Floating Add User Button -->
+  @if (showFloatingButton() && !showAddUser()) {
+    <button
+      class="floating-add-button"
+      (click)="openAddUser()"
+      aria-label="Add new user"
+      title="Add New User">
+      <svg lucidePlus [size]="24" [strokeWidth]="2.5"></svg>
+    </button>
+  }
+
+  <!-- Shared Success Popup for Add, Update and Delete -->
+  @if (showSuccessPopup()) {
+    <div class="popup-overlay">
+      <div
+        class="success-popup"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="successPopupTitle"
+      >
+        <div class="success-popup-icon">
+          <svg lucideCircleCheck [size]="34" [strokeWidth]="2"></svg>
+        </div>
+
+        <h2 id="successPopupTitle">
+          {{ successPopupTitle() }}
+        </h2>
+
+        <p>
+          {{ successPopupMessage() }}
+        </p>
+
+        <button
+          type="button"
+          class="success-popup-button"
+          (click)="closeSuccessPopup()"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  }
+
+
+  <!-- Custom Delete Confirmation Popup -->
+  @if (showDeleteConfirmPopup()) {
+    <div class="popup-overlay">
+      <div
+        class="success-popup delete-confirm-popup"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deletePopupTitle"
+      >
+        <div class="delete-popup-icon">
+          <svg lucideCircleAlert [size]="34" [strokeWidth]="2"></svg>
+        </div>
+
+        <h2 id="deletePopupTitle">Confirm User Deletion</h2>
+
+        <p>
+          Are you sure you want to delete
+          <strong>
+            {{ selectedUser()?.firstName }}
+            {{ selectedUser()?.lastName }}
+          </strong>?
+          This action cannot be undone.
+        </p>
+
+        <div class="delete-popup-actions">
+          <button
+            type="button"
+            class="cancel-delete-button"
+            (click)="cancelDelete()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-button"
+            (click)="confirmDelete()"
+          >
+            Yes, Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+
+</div>
